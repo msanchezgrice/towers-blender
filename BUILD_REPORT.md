@@ -2,7 +2,7 @@
 
 ## What was built
 
-Created `/Users/miguel/loopfunder/.worktrees/projects/towers-blender`, the Blender-modelled architectural successor to City of Towers, reusing the hardened Rung 1 embedded glTF 2.0 bundle kit and pure-Node verifier from `projects/orchard-parts` (including all Round 1 and Round 2 review fixes).
+Created the project workspace, the Blender-modelled architectural successor to City of Towers, reusing the hardened Rung 1 embedded glTF 2.0 bundle kit and pure-Node verifier from `projects/orchard-parts` (including all Round 1 and Round 2 review fixes).
 
 ### Major components
 

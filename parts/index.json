@@ -4,8 +4,8 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 40,
-    "built": 16,
-    "open": 24,
+    "built": 17,
+    "open": 23,
     "city_plots_total": 120
   },
   "credits": [
@@ -39,7 +39,7 @@
       ]
     },
     {
-      "handle": "msanchezgrice",
+      "handle": "WarmStart",
       "towers": [
         {
           "id": "p004",
@@ -87,11 +87,20 @@
           "title": "Five-Eave Timber Pagoda"
         }
       ]
+    },
+    {
+      "handle": "~studio-forge-3092",
+      "towers": [
+        {
+          "id": "p017",
+          "title": "Glasshouse Seed Vault"
+        }
+      ]
     }
   ],
   "box_city_credits": [
     {
-      "handle": "@msanchezgrice",
+      "handle": "WarmStart",
       "plots": [
         "p001",
         "p002",
@@ -450,7 +459,7 @@
       "points": 1,
       "family": "lantern-pavilion",
       "built": true,
-      "builder": "msanchezgrice",
+      "builder": "WarmStart",
       "arrivedAt": null,
       "plot_center": [
         -105,
@@ -549,7 +558,7 @@
       "points": 3,
       "family": "stepped-terrace",
       "built": true,
-      "builder": "msanchezgrice",
+      "builder": "WarmStart",
       "arrivedAt": null,
       "plot_center": [
         -63,
@@ -648,7 +657,7 @@
       "points": 1,
       "family": "round-garden",
       "built": true,
-      "builder": "msanchezgrice",
+      "builder": "WarmStart",
       "arrivedAt": null,
       "plot_center": [
         -21,
@@ -804,7 +813,7 @@
       "points": 3,
       "family": "wind-lantern",
       "built": true,
-      "builder": "msanchezgrice",
+      "builder": "WarmStart",
       "arrivedAt": null,
       "plot_center": [
         63,
@@ -930,7 +939,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p009.svg",
+      "preview": "thumbs/p009.svg",
       "detail": {
         "summary": "A vertical concert and recital tower clad in scalloped patinated copper panels, flared acoustic louvres, sweeping glazed foyer ribs, and a soaring cantilevered crown.",
         "tier": "showcase",
@@ -1002,7 +1011,7 @@
       "points": 1,
       "family": "water-cistern",
       "built": true,
-      "builder": "msanchezgrice",
+      "builder": "WarmStart",
       "arrivedAt": null,
       "plot_center": [
         147,
@@ -1128,7 +1137,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p011.svg",
+      "preview": "thumbs/p011.svg",
       "detail": {
         "summary": "A five-storey timber and tiled civic pagoda featuring upturned curved roof eaves, bracketed dougong galleries, bevelled red-lacquer columns, and a turned bronze finial.",
         "tier": "standard",
@@ -1610,8 +1619,8 @@
       "tier": "starter",
       "points": 1,
       "family": "seed-nursery",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~studio-forge-3092",
       "arrivedAt": null,
       "plot_center": [
         -63,
@@ -1638,7 +1647,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p017.svg",
+      "preview": "thumbs/p017.svg",
       "detail": {
         "summary": "A stone-plinth seed archive topped by twin curved barrel-vaulted glasshouses, louvred bronze ridge vents, and a central cylindrical terracotta stairwell turret.",
         "tier": "starter",
@@ -1657,8 +1666,50 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p017/part.gltf",
+        "metaUrl": "parts/p017/part.json",
+        "title": "Glasshouse Seed Vault",
+        "note": "Ashlar stone seed archive crowned by twin bronze-ribbed barrel-vaulted glasshouses, louvred copper ridge vents, and a terracotta stairwell cupola.",
+        "licence": "CC0-1.0",
+        "tool": "Blender",
+        "tool_version": "5.3",
+        "bundle_sha256": "ae6510a89b896268f0a22601e2103adbe20fa0c1c3814a1a6f487fe8c779a125",
+        "total_bytes": 1082733
+      },
+      "geometry": {
+        "triangles": 8672,
+        "vertices": 15880,
+        "parts": 6,
+        "materials": 6,
+        "textures": 10,
+        "height_m": 39.7,
+        "surface_area_m2": 13776.24,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.219,
+        "distinct_normals": 274,
+        "total_bytes": 1082733,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -13.399999618530273,
+            0,
+            -12.5
+          ],
+          "max": [
+            13.399999618530273,
+            39.70000076293945,
+            12.5
+          ],
+          "extent": [
+            26.799999237060547,
+            39.70000076293945,
+            25
+          ]
+        },
+        "fingerprint_hash": "b970f073b7031733c02d50f60efffc4627a9f60ea744c85e3a884303ae4f1df5"
+      }
     },
     {
       "id": "p018",
@@ -1668,7 +1719,7 @@
       "points": 3,
       "family": "split-archive",
       "built": true,
-      "builder": "msanchezgrice",
+      "builder": "WarmStart",
       "arrivedAt": null,
       "plot_center": [
         -21,
@@ -2166,7 +2217,7 @@
       "points": 3,
       "family": "botanical-pergola",
       "built": true,
-      "builder": "msanchezgrice",
+      "builder": "WarmStart",
       "arrivedAt": null,
       "plot_center": [
         -189,
@@ -2265,7 +2316,7 @@
       "points": 6,
       "family": "civic-library",
       "built": true,
-      "builder": "msanchezgrice",
+      "builder": "WarmStart",
       "arrivedAt": null,
       "plot_center": [
         -147,

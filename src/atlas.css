@@ -1,0 +1,530 @@
+@font-face {
+  font-family: DM;
+  src: url(fonts/dm-sans-latin-wght-normal.woff2);
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Bodoni;
+  src: url(fonts/bodoni-moda-latin-wght-normal.woff2);
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root {
+  --ink: #202820;
+  --muted: #555d54;
+  --surface: #fffdf7;
+  --bg: #f8f6ef;
+  --line: #dcdcd1;
+  --accent: #223e33;
+  --rust: #af4127;
+  --gutter: clamp(20px, 5vw, 100px);
+  --serif: Bodoni, Georgia, serif;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  font-family: DM, system-ui, sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--accent);
+}
+button,
+a,
+select {
+  touch-action: manipulation;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+a:hover,
+.credit-link,
+.credit-piece-link {
+  color: var(--rust);
+}
+:focus-visible {
+  outline: 3px solid #cb582e;
+  outline-offset: 3px;
+}
+section,
+[id] {
+  scroll-margin-top: 18px;
+}
+.mast,
+.exhibition,
+.section,
+.workspace {
+  margin: 0 auto;
+  max-width: 1740px;
+  padding-inline: var(--gutter);
+}
+.mast,
+.wordmark,
+.mast nav,
+.contribute,
+.hero-actions,
+.hero-actions a,
+.exhibit figcaption,
+footer {
+  display: flex;
+  align-items: center;
+}
+.mast {
+  height: 82px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 550;
+}
+.wordmark {
+  gap: 11px;
+  font-weight: 720;
+  font-size: 22px;
+  letter-spacing: -0.055em;
+}
+.mast nav {
+  gap: 38px;
+}
+.contribute {
+  gap: 18px;
+  border: 1px solid #b1b7ab;
+  padding: 8px 17px;
+  border-radius: 30px;
+}
+.contribute span {
+  font-size: 18px;
+}
+.exhibition {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  align-items: center;
+  padding-block: clamp(24px, 3.5vw, 62px);
+}
+.intro {
+  padding-right: 8%;
+}
+.folio,
+.card-id,
+.insp-id,
+.portrait span {
+  font:
+    500 11px/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.folio i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--rust);
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+.intro h1 {
+  font: 480 clamp(55px, 6.65vw, 112px)/0.99 var(--serif);
+  letter-spacing: -0.075em;
+  margin: 26px 0;
+}
+.intro h1 span {
+  color: var(--rust);
+}
+.intro p {
+  font-size: clamp(16px, 1.28vw, 21px);
+  max-width: 37ch;
+  line-height: 1.56;
+  text-wrap: pretty;
+  color: var(--muted);
+}
+.hero-actions {
+  gap: 26px;
+  margin-top: 32px;
+  font-weight: 580;
+  font-size: 15px;
+}
+.hero-actions a {
+  gap: 9px;
+  min-height: 50px;
+}
+#enter {
+  background: var(--accent);
+  color: white;
+  padding: 0 24px;
+  border-radius: 32px;
+}
+#enter:hover,
+.exhibit button:hover {
+  background: var(--rust);
+  color: white;
+}
+#city-stats {
+  margin-top: 36px;
+  color: var(--muted);
+}
+.exhibit {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  aspect-ratio: 1.4;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #e1e5e4;
+}
+.exhibit img,
+.exhibit::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.exhibit::after {
+  content: '';
+  background: linear-gradient(transparent 69%, #151d20a8);
+  pointer-events: none;
+}
+.exhibit figcaption {
+  position: absolute;
+  bottom: 24px;
+  left: 27px;
+  right: 24px;
+  z-index: 1;
+  color: white;
+  gap: 10px;
+}
+#tour-link {
+  font-weight: 560;
+  font-size: 17px;
+  margin-right: auto;
+}
+#tour-link:hover {
+  text-decoration: underline;
+  color: white;
+}
+#page-number {
+  border-right: 1px solid #ffffff80;
+  padding-right: 15px;
+  margin-right: 4px;
+}
+.exhibit button {
+  border: 1px solid #ffffffaa;
+  flex: 0 0 44px;
+  height: 44px;
+  background: #181d1a26;
+  border-radius: 50%;
+  font-size: 23px;
+  cursor: pointer;
+}
+.section-head {
+  margin-bottom: 22px;
+}
+.section h2 {
+  font: 500 clamp(33px, 3vw, 50px)/1.1 var(--serif);
+  letter-spacing: -0.055em;
+}
+.section-head a {
+  font-size: 14px;
+  font-weight: 580;
+}
+.section-head a span {
+  padding-left: 8px;
+}
+.collection,
+#credits,
+#plots,
+#city-model,
+footer {
+  padding-block: 34px;
+  border-top: 1px solid var(--line);
+}
+#portraits {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+}
+.portrait {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  text-align: left;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-weight: 580;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  margin-bottom: 8px;
+  border-radius: 4px;
+}
+.portrait:hover,
+.plot-card:hover .card-title {
+  color: var(--rust);
+}
+.portrait span {
+  color: var(--muted);
+}
+#city-model {
+  padding-bottom: 0;
+}
+#viewer-status,
+#plot-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+#plot-count {
+  margin-bottom: 15px;
+}
+.workspace {
+  margin-bottom: 48px;
+  grid-template-columns: minmax(0, 1fr) clamp(312px, 26vw, 412px);
+}
+.viewer-card {
+  align-self: start;
+}
+.btn {
+  font-size: 13px;
+  min-height: 38px;
+}
+.insp-title {
+  font: 530 28px/1.1 var(--serif);
+  letter-spacing: -0.04em;
+  margin-block: 15px;
+}
+.insp-preview {
+  max-height: 190px;
+  object-fit: contain;
+  background: #e9e8e2;
+}
+.insp-meta {
+  line-height: 1.45;
+}
+.insp-meta dd {
+  text-align: right;
+}
+.insp-actions {
+  margin-block: 16px;
+}
+summary {
+  cursor: pointer;
+}
+#stage {
+  touch-action: none;
+  cursor: grab;
+}
+#stage:active {
+  cursor: grabbing;
+}
+#flat-view {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+}
+.maker-plate:not(.is-selected) {
+  display: none;
+}
+#plots label,
+footer {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+input[type='search'],
+select {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 15px;
+  max-width: 100%;
+}
+.plot-card {
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.plot-card img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
+.card-top {
+  width: 100%;
+}
+footer {
+  gap: 25px;
+  font-size: 14px;
+}
+@media (max-width: 1050px) {
+  .exhibit {
+    aspect-ratio: auto;
+    align-self: stretch;
+    min-height: 415px;
+  }
+  .hero-actions {
+    gap: 16px;
+    font-size: 14px;
+  }
+  #enter {
+    padding: 0 16px;
+  }
+  .mast nav {
+    gap: 20px;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .insp-preview {
+    object-fit: contain;
+  }
+}
+@media (max-width: 800px) {
+  .mast {
+    height: 68px;
+  }
+  .mast nav {
+    display: none;
+  }
+  .wordmark {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .contribute {
+    font-size: 13px;
+    gap: 10px;
+    padding: 7px 13px;
+  }
+  .exhibition {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    align-items: stretch;
+    padding-top: 32px;
+  }
+  .intro {
+    padding: 0;
+  }
+  .intro h1 {
+    font-size: clamp(57px, 15vw, 82px);
+    margin: 18px 0;
+  }
+  .intro p {
+    margin: 0;
+    max-width: 44ch;
+  }
+  .hero-actions {
+    margin-top: 20px;
+    gap: 22px;
+  }
+  #enter {
+    padding-inline: 19px;
+  }
+  #city-stats {
+    margin-top: 18px;
+  }
+  .exhibit {
+    aspect-ratio: 1.18;
+    min-height: 0;
+  }
+  .exhibit figcaption {
+    left: 14px;
+    bottom: 14px;
+    right: 12px;
+    gap: 7px;
+  }
+  #tour-link {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  #page-number {
+    font-size: 10px;
+    white-space: nowrap;
+    padding-right: 7px;
+  }
+  #portraits {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px 12px;
+  }
+  .portrait {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .portrait span,
+  .folio {
+    font-size: 10px;
+  }
+  .portrait:last-child {
+    grid-column: 1/-1;
+  }
+  .portrait:last-child img {
+    aspect-ratio: 2/1;
+  }
+  #plots label {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  #plots input,
+  select {
+    min-width: 0;
+    font-size: 16px;
+  }
+  .plot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .badge {
+    font-size: 9px;
+  }
+  .plot-card {
+    padding: 8px;
+  }
+  .stage-wrap {
+    height: 350px;
+  }
+  .btn {
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+  .toolbar {
+    padding: 10px;
+  }
+  .toolbar-group {
+    gap: 5px;
+  }
+  .section-head {
+    gap: 9px;
+  }
+  .section h2 {
+    font-size: 30px;
+  }
+}
+.share-url {
+  width: 100%;
+  padding: 8px;
+}
+.plate.is-live {
+  position: absolute;
+  background: #fff7d8;
+  color: var(--ink);
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.plate.is-live span {
+  display: block;
+}

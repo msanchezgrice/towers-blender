@@ -1,5 +1,6 @@
 // Application controller for City of Towers in Blender.
 // Zero innerHTML usage: all text rendered via textContent.
+import { matchesPlot, mountGallery } from './gallery.js';
 import { createCityViewer } from './viewer3d.js';
 import { claimUrl, relativeTime, slotLabel, watchActivity } from './activity.js';
 import { createPresenceController } from './presence.js';
@@ -12,6 +13,9 @@ const listEl = document.getElementById('plot-list');
 const creditsEl = document.getElementById('credits-list');
 const boxCreditsEl = document.getElementById('box-credits-list');
 const statsEl = document.getElementById('city-stats');
+const search = document.getElementById('search');
+const city = document.getElementById('city-model');
+const flat = document.getElementById('flat-view');
 const tierFilterEl = document.getElementById('tier-filter');
 const modeOrbitBtn = document.getElementById('mode-orbit');
 const modeWalkBtn = document.getElementById('mode-walk');
@@ -34,6 +38,7 @@ let replayTimer = null;
 
 function contributorHref(handle, projectSlug = 'towers-blender') {
   const h = String(handle || '').trim();
+  if (h === 'WarmStart') return './MIGRATION.md';
   if (h.startsWith('@') && h.length > 1) return `https://github.com/${encodeURIComponent(h.slice(1))}`;
   if (h) return `https://loopfunder.com/help-build/${projectSlug}/by/${encodeURIComponent(h)}`;
   return `https://loopfunder.com/help-build/${projectSlug}`;
@@ -44,7 +49,7 @@ function makeLink(href, text, className = '', external = true) {
   if (className) a.className = className;
   a.href = href;
   a.textContent = text;
-  if (external) {
+  if (external && href.startsWith('https://')) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
   }
@@ -58,19 +63,54 @@ function el(tag, className, text) {
   return node;
 }
 
-const viewer = createCityViewer({
-  container: stageEl,
-  plateLayer,
-  onSelect: (id) => selectPlot(id, { push: true }),
-});
+function createViewer() {
+  try {
+    return createCityViewer({
+      container: stageEl, plateLayer,
+      onSelect: id => selectPlot(id, { push: true }),
+    });
+  } catch {
+    // Keep the full catalogue and deep links on devices without a WebGL context.
+    flat.hidden = false;
+    document.getElementById('viewer-status').textContent = '3D unavailable here. Explore the model portraits below.';
+    for (const control of document.querySelectorAll('.toolbar, .live-strip')) control.hidden = true;
+    return null;
+  }
+}
+const viewer = createViewer();
+
+function choose(id) {
+  if (selectPlot(id, { frame: true, push: true })) city.scrollIntoView();
+}
+
+function showMode(walk) {
+  modeOrbitBtn.classList.toggle('is-active', !walk);
+  modeWalkBtn.classList.toggle('is-active', walk);
+  modeOrbitBtn.setAttribute('aria-pressed', String(!walk));
+  modeWalkBtn.setAttribute('aria-pressed', String(walk));
+  walkControlsEl.hidden = !walk;
+}
 
 function selectPlot(id, { frame = false, push = false } = {}) {
   const item = indexData?.items.find((it) => it.id === id);
   if (!item) return false;
   const hash = `#${id}`;
   if (push && window.location.hash !== hash) window.history.pushState(null, '', hash);
-  viewer.selectItem(id);
-  if (frame) viewer.focusPlot(id, item.geometry?.height_m);
+  if (frame && replayData) {
+    stopReplay();
+    replayRangeEl.value = String(replayData.events.length);
+    applyReplayStep(replayData.events.length);
+  }
+  if (viewer) {
+    viewer.selectItem(id);
+    if (frame) {
+      showMode(false);
+      viewer.focusPlot(id, item.geometry?.height_m);
+    }
+  } else {
+    flat.src = item.preview;
+    flat.alt = item.part?.title ?? item.title;
+  }
   renderInspector(item);
   return true;
 }
@@ -81,7 +121,9 @@ function selectDefaultPlot() {
 }
 
 function restorePlotFromHash() {
-  return selectPlot(window.location.hash.slice(1), { frame: true });
+  const found = selectPlot(window.location.hash.slice(1), { frame: true });
+  if (found) city.scrollIntoView();
+  return found;
 }
 
 window.addEventListener('hashchange', () => {
@@ -89,7 +131,8 @@ window.addEventListener('hashchange', () => {
   if (window.location.hash) {
     restorePlotFromHash();
   } else {
-    viewer.focusPreset('skyline');
+    viewer?.focusPreset('skyline');
+    showMode(false);
     selectDefaultPlot();
   }
 });
@@ -120,8 +163,8 @@ function renderInspector(item) {
   const addRow = (k, v) => {
     meta.append(el('dt', '', k), el('dd', '', v));
   };
-  addRow('Height band', `${item.height_band.min_m} to ${item.height_band.max_m} m`);
-  addRow('Effort', `${item.detail.effort.model} effort (~${item.detail.effort.minutes} min)`);
+  if (!item.built) addRow('Height band', `${item.height_band.min_m} to ${item.height_band.max_m} m`);
+  if (!item.built) addRow('Effort', `${item.detail.effort.model} effort (~${item.detail.effort.minutes} min)`);
   if (item.built && item.geometry) {
     const maker = item.builder || '~towers-seed';
     const makerDd = el('dd', '');
@@ -136,13 +179,31 @@ function renderInspector(item) {
     if (liveRow) addRow('Desk status', slotLabel(liveRow));
     addRow('Footprint', '29 × 29 m inside 30 × 30 m lot');
   }
-  inspectorEl.appendChild(meta);
+
 
   const actions = el('div', 'insp-actions');
   const focusBtn = el('button', 'btn btn-secondary', 'Frame plot');
   focusBtn.type = 'button';
-  focusBtn.addEventListener('click', () => viewer.focusPlot(item.id, item.geometry?.height_m));
-  actions.appendChild(focusBtn);
+  focusBtn.addEventListener('click', () => choose(item.id));
+  if (viewer) actions.appendChild(focusBtn);
+  const copy = el('button', 'btn', 'Copy plot link');
+  copy.type = 'button';
+  copy.addEventListener('click', async () => {
+    const url = new URL(window.location.href);
+    url.hash = item.id;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      copy.textContent = 'Link copied';
+    } catch {
+      const input = el('input', 'share-url');
+      input.readOnly = true;
+      input.value = url.href;
+      input.setAttribute('aria-label', 'Plot URL');
+      copy.replaceWith(input);
+      input.select();
+    }
+  });
+  actions.appendChild(copy);
 
   if (!item.built) {
     const claim = document.createElement('a');
@@ -150,28 +211,29 @@ function renderInspector(item) {
     claim.href = claimUrl(item.id);
     claim.target = '_blank';
     claim.rel = 'noopener noreferrer';
-    claim.textContent = 'Claim plot ticket';
+    claim.textContent = liveMap.has(item.id) ? 'Check ticket status' : 'Claim plot ticket';
     actions.appendChild(claim);
   }
-  inspectorEl.appendChild(actions);
+  inspectorEl.append(actions, meta);
 
-  const needsHead = el('h4', 'insp-sub', 'Ticket requirements');
+  const needsHead = el('summary', 'insp-sub', 'Ticket requirements');
   const ul = el('ul', 'insp-needs');
   for (const n of item.detail.needs) {
     ul.appendChild(el('li', '', n));
   }
-  inspectorEl.append(needsHead, ul);
+  const details = el('details');
+  details.append(needsHead, ul);
+  inspectorEl.appendChild(details);
 }
 
 function renderList() {
   if (!indexData) return;
   const filter = tierFilterEl.value;
   listEl.replaceChildren();
-  for (const item of indexData.items) {
-    if (filter === 'built' && !item.built) continue;
-    if (filter === 'open' && item.built) continue;
-    if (['starter', 'standard', 'showcase'].includes(filter) && item.tier !== filter) continue;
-
+  const results = indexData.items.filter(item => matchesPlot(item, filter || 'all', search.value));
+  document.getElementById('plot-count').textContent = results.length
+    ? `${results.length} of ${indexData.items.length} plots` : 'No plots found. Try another name or filter.';
+  for (const item of results) {
     const card = el('button', `plot-card ${item.built ? 'is-built' : 'is-open'}`);
     card.type = 'button';
     const top = el('div', 'card-top');
@@ -180,6 +242,11 @@ function renderList() {
       el('span', `badge badge-${item.tier}`, item.tier),
     );
     card.appendChild(top);
+    const image = el('img');
+    image.loading = 'lazy';
+    image.src = item.preview;
+    image.alt = '';
+    card.appendChild(image);
     card.appendChild(el('div', 'card-title', item.part?.title ?? item.title));
     const subText = item.built
       ? `${item.builder} · ${item.geometry?.height_m ?? 0} m · ${(item.geometry?.triangles ?? 0).toLocaleString()} tris`
@@ -189,9 +256,7 @@ function renderList() {
     if (!item.built && liveRow) {
       card.appendChild(el('div', 'card-live', slotLabel(liveRow)));
     }
-    card.addEventListener('click', () => {
-      selectPlot(item.id, { frame: true, push: true });
-    });
+    card.addEventListener('click', () => choose(item.id));
     listEl.appendChild(card);
   }
 }
@@ -208,7 +273,7 @@ function renderCredits() {
       const a = makeLink(`#${encodeURIComponent(t.id)}`, `${t.id.toUpperCase()} ${t.title}`, 'credit-piece-link', false);
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        selectPlot(t.id, { frame: true, push: true });
+        choose(t.id);
       });
       li.appendChild(a);
     });
@@ -239,6 +304,12 @@ function applyReplayStep(step) {
     : `0 / ${replayData.events.length} · Empty city grid`;
 }
 
+function stopReplay() {
+  replayPlaying = false;
+  clearInterval(replayTimer);
+  replayPlayBtn.textContent = 'Play build';
+}
+
 function setupReplay() {
   replayData = makeReplay(indexData.items);
   if (!replayData.events.length) return;
@@ -248,53 +319,39 @@ function setupReplay() {
   applyReplayStep(replayData.events.length);
 
   replayRangeEl.addEventListener('input', () => {
-    replayPlaying = false;
-    clearInterval(replayTimer);
-    replayPlayBtn.textContent = 'Play build';
+    stopReplay();
     applyReplayStep(Number(replayRangeEl.value));
   });
 
   replayPlayBtn.addEventListener('click', () => {
-    if (replayPlaying) {
-      replayPlaying = false;
-      clearInterval(replayTimer);
-      replayPlayBtn.textContent = 'Play build';
-      return;
-    }
+    if (replayPlaying) return stopReplay();
     replayPlaying = true;
     replayPlayBtn.textContent = 'Pause';
-    let cur = 0;
-    replayRangeEl.value = '0';
-    applyReplayStep(0);
+    let cur = Number(replayRangeEl.value) % replayData.events.length;
+    replayRangeEl.value = String(cur);
+    applyReplayStep(cur);
     replayTimer = setInterval(() => {
       cur += 1;
-      if (cur > replayData.events.length) {
-        replayPlaying = false;
-        clearInterval(replayTimer);
-        replayPlayBtn.textContent = 'Play build';
-        return;
-      }
       replayRangeEl.value = String(cur);
       applyReplayStep(cur);
+      if (cur >= replayData.events.length) stopReplay();
     }, 850);
   });
 }
 
-// Controls
 for (const btn of document.querySelectorAll('[data-preset]')) {
-  btn.addEventListener('click', () => viewer.focusPreset(btn.dataset.preset));
+  btn.addEventListener('click', () => {
+    viewer.focusPreset(btn.dataset.preset);
+    showMode(false);
+  });
 }
 modeOrbitBtn.addEventListener('click', () => {
   viewer.setMode('orbit');
-  modeOrbitBtn.classList.add('is-active');
-  modeWalkBtn.classList.remove('is-active');
-  walkControlsEl.hidden = true;
+  showMode(false);
 });
 modeWalkBtn.addEventListener('click', () => {
   viewer.setMode('walk');
-  modeWalkBtn.classList.add('is-active');
-  modeOrbitBtn.classList.remove('is-active');
-  walkControlsEl.hidden = false;
+  showMode(true);
 });
 for (const btn of document.querySelectorAll('[data-step]')) {
   btn.addEventListener('click', () => {
@@ -306,8 +363,15 @@ skyBtn.addEventListener('click', () => {
   duskMode = !duskMode;
   viewer.setLighting(duskMode);
   skyBtn.textContent = duskMode ? 'Day sky' : 'Dusk sky';
+  skyBtn.setAttribute('aria-pressed', String(duskMode));
 });
 tierFilterEl.addEventListener('change', renderList);
+search.addEventListener('input', renderList);
+document.getElementById('open-plots').addEventListener('click', () => {
+  search.value = '';
+  tierFilterEl.value = 'open';
+  renderList();
+});
 
 const activity = watchActivity({
   onUpdate(state) {
@@ -325,7 +389,12 @@ const activity = watchActivity({
 });
 liveToggle.addEventListener('change', () => {
   activity.setLive(liveToggle.checked);
-  if (!liveToggle.checked) liveStatusEl.textContent = 'Live activity off';
+  if (!liveToggle.checked) {
+    liveStatusEl.textContent = 'Live activity off';
+    liveMap = new Map();
+    viewer.setLiveConstruction(liveMap);
+    renderList();
+  }
 });
 
 const presence = createPresenceController({
@@ -337,16 +406,48 @@ presenceToggle.addEventListener('change', () => presence.enable(presenceToggle.c
 
 async function init() {
   const res = await fetch('./parts/index.json');
+  if (!res.ok) throw new Error('Refresh to retry.');
   indexData = await res.json();
-  statsEl.textContent = `${indexData.counts.built} built · ${indexData.counts.open} open in wave 1 · ${indexData.counts.city_plots_total} total city plots`;
+  statsEl.textContent = `${indexData.counts.built} built  ·  ${indexData.counts.open} open  ·  ${indexData.counts.city_plots_total} city plots`;
+  mountGallery(indexData.items, choose);
   renderList();
   renderCredits();
-  setupReplay();
+  if (viewer) {
+    showMode(false);
+    setupReplay();
+  }
   if (!restorePlotFromHash()) selectDefaultPlot();
-  await viewer.loadIndex(indexData);
-  liveToggle.checked = true;
-  activity.setLive(true);
+  if (!viewer) return;
+  // The portraits and plot list work without downloading every embedded model.
+  if ('IntersectionObserver' in window) {
+    await new Promise(resolve => {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        resolve();
+      }, { rootMargin: '240px' });
+      observer.observe(stageEl);
+    });
+  }
+  const status = document.getElementById('viewer-status');
+  const hint = status.textContent;
+  status.textContent = 'Loading buildings…';
+  const missing = await viewer.loadIndex(indexData);
+  status.textContent = missing?.length ? `Unavailable in 3D: ${missing.join(', ')}` : hint;
+  activity.setLive(liveToggle.checked);
 }
+
+window.addEventListener('pagehide', () => {
+  activity.setLive(false);
+  stopReplay();
+  presence.enable(false);
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted && viewer) {
+    activity.setLive(liveToggle.checked);
+    if (presenceToggle.checked) presence.enable(true);
+  }
+});
 
 init().catch((err) => {
   statsEl.textContent = `Could not load city index: ${err.message}`;

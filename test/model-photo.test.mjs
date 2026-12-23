@@ -18,7 +18,7 @@ test('a published model photo follows its verified bundle and stays off vacant l
   const rows = () => buildIndexData(root, { local: true }).items;
   const built = () => rows().find(row => row.item_id === id);
   const preview = row => row.preview;
-  const generated = 'thumbs/slot-p001.svg';
+  const generated = 'thumbs/p001.svg';
   const digest = built().part.bundle_sha256;
   const legacy = 'shots/parts/' + id + '.jpg';
   const photo = 'shots/parts/' + id + '-' + digest + '.jpg';

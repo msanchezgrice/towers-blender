@@ -107,7 +107,8 @@ export function buildIndexData(root = ROOT, { local = false } = {}) {
           const resolved = credit(rec, project.desk_bot_id);
           if (resolved) author = resolved;
         }
-        builder = author;
+        // The founding steward publishes under the studio credit on both editions.
+        builder = /^@?msanchezgrice$/i.test(author) ? 'WarmStart' : author;
         arrivedAt = SEED_ARRIVALS[id] ?? null;
 
         const photographs = [`shots/parts/${id}-${bundleSha256}.jpg`, `shots/parts/${id}.jpg`];
@@ -142,7 +143,7 @@ export function buildIndexData(root = ROOT, { local = false } = {}) {
       grid: item.spec.grid,
       height_band: item.spec.height_band,
       envelope: item.spec.envelope,
-      preview: shotUrl ?? `thumbs/slot-${id}.svg`,
+      preview: shotUrl ?? `thumbs/${built ? id : `slot-${id}`}.svg`,
       detail: item.detail,
       part,
       geometry,
