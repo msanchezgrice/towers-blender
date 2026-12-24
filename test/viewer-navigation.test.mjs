@@ -29,6 +29,10 @@ register(hook);
 class Element extends EventTarget {
   children = [];
   value = '';
+  checked = false;
+  classList = { toggle() {} };
+  setAttribute(key, value) { this[key] = value; }
+  scrollIntoView() {}
   append(...nodes) { this.children.push(...nodes); }
   appendChild(node) { this.append(node); }
   replaceChildren() { this.children = []; }
@@ -85,7 +89,7 @@ async function openCity(hash = '') {
 
   Object.assign(globalThis, {
     document, window, history, testCityViewer,
-    fetch: async () => ({ json: async () => index }),
+    fetch: async () => ({ ok: true, json: async () => index }),
   });
   Object.assign(window, { history });
   for (const target of [globalThis, window]) {
@@ -100,6 +104,13 @@ async function openCity(hash = '') {
     get camera() { return camera; },
     get hash() { return location.hash; },
     get inspector() { return document.getElementById('inspector').children; },
+    get progress() { return document.getElementById('replay-range').value; },
+    step(value) {
+      const slider = document.getElementById('replay-range');
+      slider.value = String(value);
+      slider.dispatchEvent(new Event('input'));
+    },
+    toggleReplay() { document.getElementById('replay-play').click(); },
     get caption() { return document.getElementById('replay-caption').textContent; },
     clickCard(id) {
       document.getElementById('plot-list').children
@@ -202,4 +213,16 @@ it('uses the installed work title only for a surviving event with the same maker
   const otherAccount = { ...accepted, handle: '@sol-builder' };
   assert.equal(render(otherAccount).title, slot.title);
   assert.equal(render(otherAccount).handle, otherAccount.handle);
+});
+
+it('resumes a scrubbed replay and reveals all models on a plot visit', async () => {
+  const city = await openCity();
+  await city.finishLoading();
+  city.step(1);
+  city.toggleReplay();
+  city.toggleReplay();
+  assert.equal(city.progress, '1');
+  city.clickCard('p018');
+  assert.equal(city.progress, '3');
+  assert.equal(city.selected, 'p018');
 });

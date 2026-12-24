@@ -78,9 +78,17 @@ describe('Static site, live view, replay, and rendered media', () => {
 
     const index = JSON.parse(readFileSync(join(ROOT, 'parts/index.json'), 'utf8'));
     assert.equal(index.counts.total, 40);
-    assert.equal(index.counts.built, 6);
+    const published = readdirSync(join(ROOT, 'parts')).filter(id => /^p\d{3}$/.test(id)).sort();
+    const installed = index.items.filter(item => item.built);
+    assert.deepEqual(installed.map(item => item.id).sort(), published);
+    assert.equal(index.counts.built, published.length);
+    assert.equal(index.counts.open, index.counts.total - published.length);
+    for (const item of installed) {
+      assert.ok(existsSync(join(ROOT, item.part.gltfUrl)));
+      assert.ok(existsSync(join(ROOT, item.preview)), item.id);
+    }
     const rep = makeReplay(index.items);
-    assert.equal(rep.events.length, 6);
+    assert.deepEqual([...replayFrame(rep, rep.events.length).ids].sort(), published);
     assert.equal(replayFrame(rep, 3).ids.size, 3);
   });
 

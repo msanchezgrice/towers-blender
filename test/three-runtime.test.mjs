@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from '../vendor/three.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const THREE_VERSION = '0.187.0';
-const THREE_REVISION = '187';
+const THREE_VERSION = '0.188.0';
+const THREE_REVISION = '188';
 
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const sourceFiles = () => [

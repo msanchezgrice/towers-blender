@@ -30,7 +30,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
 
   const hemi = new THREE.HemisphereLight(0xf6f0e4, 0x8e8679, 0.92);
@@ -83,6 +83,16 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     padMeshes.set(id, pad);
   }
 
+  // A still scene only needs another draw after input, loading or a lighting change.
+  let dirty = true;
+  let inView = false;
+  let visibleIds = null;
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (!inView) keys.clear();
+    dirty = true;
+  });
+  observer.observe(container);
   let mode = 'orbit';
   let dusk = false;
   let selectedId = null;
@@ -102,6 +112,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   const keys = new Set();
 
   function syncCamera() {
+    dirty = true;
     if (mode === 'orbit') {
       const sinP = Math.sin(sphPhi);
       camera.position.set(
@@ -122,6 +133,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }
 
   function setLighting(isDusk) {
+    dirty = true;
     dusk = Boolean(isDusk);
     if (dusk) {
       scene.background.setHex(0x161d2b);
@@ -145,7 +157,8 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }
 
   function resize() {
-    const w = Math.max(320, container.clientWidth);
+    dirty = true;
+    const w = Math.max(1, container.clientWidth);
     const h = Math.max(320, container.clientHeight);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -171,6 +184,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }
 
   function selectItem(id) {
+    dirty = true;
     selectedId = id;
     for (const [k, el] of plateEls.entries()) {
       el.classList.toggle('is-selected', k === id);
@@ -181,7 +195,10 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }
 
   async function loadIndex(index) {
-    for (const item of index.items) {
+    const missing = [];
+    // Put the selected model first for visitors following a plot link.
+    const ordered = index.items.toSorted((a,b) => Number(b.id === selectedId) - Number(a.id === selectedId));
+    for (const item of ordered) {
       const c = plotCenter(item.id);
       if (!c) continue;
       if (item.built && item.part?.gltfUrl) {
@@ -200,7 +217,11 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
           scene.add(model);
           builtGroups.set(item.id, { group: model, center: c, height: item.geometry?.height_m ?? 36 });
           plateEls.set(item.id, makePlate(item));
+          model.visible = !visibleIds || visibleIds.has(item.id);
+          plateEls.get(item.id).hidden = !model.visible;
+          dirty = true;
         } catch (err) {
+          missing.push(item.id);
           console.error(`Failed loading ${item.id}:`, err);
         }
       } else {
@@ -228,10 +249,13 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
         pickTargets.push(hit);
       }
     }
+    dirty = true;
+    return missing;
   }
 
   function focusPreset(name) {
     const p = PRESETS[name] ?? PRESETS.skyline;
+    keys.clear();
     mode = 'orbit';
     target.set(...p.target);
     const off = new THREE.Vector3(...p.pos).sub(target);
@@ -244,6 +268,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   function focusPlot(id, height = builtGroups.get(id)?.height ?? 30) {
     const c = plotCenter(id);
     if (!c) return;
+    keys.clear();
     mode = 'orbit';
     target.set(c.x, height * 0.45, c.z);
     sphRadius = Math.max(58, height * 1.55);
@@ -252,6 +277,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }
 
   function setMode(nextMode) {
+    keys.clear();
     mode = nextMode === 'walk' ? 'walk' : 'orbit';
     if (mode === 'walk') {
       walkPos.set(-252, 2.2, -168);
@@ -262,11 +288,13 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }
 
   function setVisibleIds(visibleSet) {
+    visibleIds = visibleSet;
+    dirty = true;
     for (const [id, entry] of builtGroups.entries()) {
       const show = !visibleSet || visibleSet.has(id);
       entry.group.visible = show;
       const plate = plateEls.get(id);
-      if (plate) plate.style.display = show ? '' : 'none';
+      if (plate) plate.hidden = !show;
     }
   }
 
@@ -313,6 +341,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     syncCamera();
   });
 
+  renderer.domElement.addEventListener('pointercancel', () => { dragging = false; });
   renderer.domElement.addEventListener('pointerup', (e) => {
     dragging = false;
     if (!moved) {
@@ -321,9 +350,11 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(pickTargets, false);
-      if (hits.length > 0 && hits[0].object.userData?.id) {
-        onSelect?.(hits[0].object.userData.id);
-      }
+      const hit = hits.find(({ object }) => {
+        const { id, kind } = object.userData;
+        return kind === 'open' || builtGroups.get(id)?.group.visible;
+      });
+      if (hit) onSelect?.(hit.object.userData.id);
     }
   });
 
@@ -338,9 +369,12 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }, { passive: false });
 
   window.addEventListener('keydown', (e) => {
+    if (!inView || mode !== 'walk') return;
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (/^Arrow/.test(e.code)) e.preventDefault();
     keys.add(e.code);
   });
+  window.addEventListener('blur', () => keys.clear());
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('resize', resize);
 
@@ -374,6 +408,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }
 
   function setLiveConstruction(liveMap) {
+    dirty = true;
     const active = liveMap instanceof Map ? liveMap : new Map();
     for (const [id, cg] of craneGroups.entries()) {
       if (!active.has(id) || builtGroups.has(id)) {
@@ -430,12 +465,10 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     const h = renderer.domElement.clientHeight;
     for (const [id, entry] of builtGroups.entries()) {
       const el = plateEls.get(id);
-      if (!el || !entry.group.visible) continue;
+      if (!el || !entry.group.visible || selectedId !== id) continue;
       proj.set(entry.center.x, entry.height + 5, entry.center.z).project(camera);
-      if (proj.z > 1 || proj.z < -1) {
-        el.style.opacity = '0';
-        continue;
-      }
+      el.hidden = proj.z > 1 || proj.z < -1 || Math.abs(proj.x) > 1 || Math.abs(proj.y) > 1;
+      if (el.hidden) continue;
       const x = (proj.x * 0.5 + 0.5) * w;
       const y = (-proj.y * 0.5 + 0.5) * h;
       el.style.opacity = '1';
@@ -453,18 +486,11 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     }
   }
 
-    for (const [id, cg] of craneGroups.entries()) {
-      const el = cranePlates.get(id);
-      if (!el) continue;
-      proj.set(cg.userData.center.x, cg.userData.height + 6, cg.userData.center.z).project(camera);
-      if (proj.z > 1 || proj.z < -1) { el.style.opacity = '0'; continue; }
-      const x = (proj.x * 0.5 + 0.5) * w;
-      const y = (-proj.y * 0.5 + 0.5) * h;
-      el.style.opacity = '1';
-      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    }
   let raf = 0;
   function tick() {
+    raf = requestAnimationFrame(tick);
+    if (!inView || (!dirty && !keys.size && !craneGroups.size && !risingModels.length)) return;
+    dirty = false;
     if (mode === 'walk') {
       const spd = 1.4;
       if (keys.has('KeyW') || keys.has('ArrowUp')) stepWalk(spd, 0);
@@ -486,7 +512,6 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     }
     renderer.render(scene, camera);
     updatePlates();
-    raf = requestAnimationFrame(tick);
   }
 
   resize();
@@ -506,6 +531,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     installLivePiece,
     dispose() {
       cancelAnimationFrame(raf);
+      observer.disconnect();
       renderer.dispose();
     },
   };

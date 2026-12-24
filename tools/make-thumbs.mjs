@@ -207,6 +207,7 @@ export function generateAllThumbs(root = ROOT, builtSet = new Set()) {
 import { isMainModule } from './desk-check/lib/common.mjs';
 
 if (isMainModule(import.meta)) {
-  const n = generateAllThumbs(ROOT, new Set(['p001', 'p002', 'p003', 'p013', 'p014', 'p015']));
+  const { items } = JSON.parse(readFileSync(join(ROOT, 'parts/index.json'), 'utf8'));
+  const n = generateAllThumbs(ROOT, new Set(items.filter(item => item.built).map(item => item.id)));
   console.log(`Generated ${n} SVG thumbnails in thumbs/`);
 }

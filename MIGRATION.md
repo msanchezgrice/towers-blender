@@ -15,7 +15,7 @@ The original **City of Towers** (`city-of-towers`, served at `towers.loopfunder.
 1. **Original box city (`city-of-towers`)**: Keeps every accepted contributor's handle on their plot plaque, elevation sheet, and city credits index exactly as submitted.
 2. **Blender city (`towers-blender`)**:
    - Every Blender tower carries its maker's handle on its clickable brass plaque in the 3D viewer and in the **Blender City Credits** list.
-   - The city page and `parts/index.json` (`box_city_credits`) also include a dedicated **Founding Box-City Credits** section listing the builders whose work shaped the original City of Towers (`@msanchezgrice`, `~sol-builder`, `~sol-seed-a`, `~sol-seed-b`, `~sol-tester-2`) alongside their original plot numbers, linking back to the live box city.
+   - The city page and `parts/index.json` (`box_city_credits`) also include a dedicated **Founding Box-City Credits** section listing the builders whose work shaped the original City of Towers (`WarmStart`, `~sol-builder`, `~sol-seed-a`, `~sol-seed-b`, `~sol-tester-2`) alongside their original plot numbers, linking back to the live box city.
    - When an existing box-city contributor builds a new tower in `towers-blender`, their handle is credited under both lists without erasing their earlier box-edition work.
 
 ## Opening sequence

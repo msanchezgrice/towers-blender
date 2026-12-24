@@ -4,6 +4,10 @@ The Blender architectural successor to **City of Towers**: the same 12 × 10 gri
 
 The original box-edition City of Towers stays live and permanently credited as its own project; see [MIGRATION.md](./MIGRATION.md) for coexistence and shared contributor credit.
 
+## Explore
+
+The landing page opens with a photographic tour. Selecting a tower opens its plot in the viewer, and **Copy plot link** shares the same view. Search by title, maker or plot number and combine that search with a tier or availability filter. The gallery, index and inspector also work without WebGL. The large model files load near the viewer.
+
 ## Opening wave
 
 - **40 tickets** (`desk/items/p001.json` through `p040.json`): 16 starter (`18–42 m`, light effort), 16 standard (`34–68 m`, standard effort), and 8 showcase (`55–100 m`, heavy effort).
@@ -18,5 +22,7 @@ npm run registry
 npm test
 npm run serve
 ```
+
+Run `npm test` against the committed registry. A local registry rebuild validates models but cannot recover contributor identities from a shallow checkout. Publishing uses the full history. To reproduce the Three.js bundle, run `npm ci --ignore-scripts` followed by `npm run check` under `tools/vendor-three`.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md), [docs/FORMAT.md](./docs/FORMAT.md), and [docs/QUALITY.md](./docs/QUALITY.md) for modelling, export, and verification details.

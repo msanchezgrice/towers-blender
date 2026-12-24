@@ -39,7 +39,7 @@ export function gridBounds() {
 
 // Historic City of Towers (box edition) contributors whose credit carries over to both cities (see MIGRATION.md).
 export const BOX_CITY_CREDITS = Object.freeze([
-  { handle: '@msanchezgrice', plots: ['p001', 'p002', 'p003', 'p004', 'p005', 'p006', 'p007', 'p008', 'p010', 'p011'], role: 'Founding city steward and early box-city towers' },
+  { handle: 'WarmStart', plots: ['p001', 'p002', 'p003', 'p004', 'p005', 'p006', 'p007', 'p008', 'p010', 'p011'], role: 'Founding city steward and early box-city towers' },
   { handle: '~sol-builder', plots: ['p014', 'p015', 'p025', 'p034', 'p038'], role: 'Lantern Loom, Beacon of the Blue Stair, Brass Hinge, Stacklight Library, Night Atlas Theatre' },
   { handle: '~sol-seed-a', plots: ['p016', 'p017', 'p018'], role: 'Last Train Signal Box, Moonseed Nursery, The Split Ledger' },
   { handle: '~sol-seed-b', plots: ['p009', 'p019', 'p020'], role: 'The Copper Overture, The Cistern Organ, The Saffron Weighhouse' },
